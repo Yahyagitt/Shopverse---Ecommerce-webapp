@@ -293,7 +293,7 @@ export default function Home() {
         {/* Filter & Search Bar */}
         <div className="my-6 p-4 bg-white rounded-xl shadow-sm border border-gray-200 flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-4">
           {/* Search Input Form */}
-          <form onSubmit={handleSearchSubmit} className="relative flex-1 min-w-[260px]">
+          <form onSubmit={handleSearchSubmit} className="relative flex-1 min-w-0 sm:min-w-[260px]">
             <svg
               className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none"
               fill="none"

@@ -31,6 +31,7 @@ export default function ManageProducts() {
   // Form states (modal/drawer or inline accordion)
   const [isFormOpen, setIsFormOpen] = useState(false)
   const [editingProductId, setEditingProductId] = useState(null)
+  const [existingImageUrl, setExistingImageUrl] = useState('')
   const [formData, setFormData] = useState(INITIAL_FORM_STATE)
   const [formError, setFormError] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -105,6 +106,7 @@ export default function ManageProducts() {
 
   function handleStartCreate() {
     setEditingProductId(null)
+    setExistingImageUrl('')
     setFormData(INITIAL_FORM_STATE)
     setFormError('')
     setIsFormOpen(true)
@@ -113,6 +115,7 @@ export default function ManageProducts() {
 
   function handleStartEdit(product) {
     setEditingProductId(product._id)
+    setExistingImageUrl(product.imageUrl || '')
     setFormData({
       name: product.name || '',
       description: product.description || '',
@@ -132,6 +135,7 @@ export default function ManageProducts() {
   function handleCancelForm() {
     setIsFormOpen(false)
     setEditingProductId(null)
+    setExistingImageUrl('')
     setFormData(INITIAL_FORM_STATE)
     setFormError('')
   }
@@ -173,7 +177,7 @@ export default function ManageProducts() {
       setFormError('Artist name is required.')
       return
     }
-    if (!trimmedImageUrl) {
+    if (!editingProductId && !trimmedImageUrl) {
       setFormError('Image URL is required.')
       return
     }
@@ -222,8 +226,11 @@ export default function ManageProducts() {
       artist: trimmedArtist,
       sizes: parsedSizes,
       colors: parsedColors,
-      imageUrl: trimmedImageUrl,
       stock: stockNum,
+    }
+
+    if (trimmedImageUrl) {
+      payload.imageUrl = trimmedImageUrl
     }
 
     try {
@@ -237,6 +244,7 @@ export default function ManageProducts() {
       }
       setIsFormOpen(false)
       setEditingProductId(null)
+      setExistingImageUrl('')
       setFormData(INITIAL_FORM_STATE)
       setIsLoading(true)
       fetchProductList(editingProductId ? page : 1, searchQuery)
@@ -490,16 +498,20 @@ export default function ManageProducts() {
                 {/* Image URL */}
                 <div>
                   <label htmlFor="prod-image" className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">
-                    Image URL <span className="text-red-500">*</span>
+                    Image URL {!editingProductId && <span className="text-red-500">*</span>}
                   </label>
                   <input
                     id="prod-image"
                     name="imageUrl"
-                    type="url"
-                    required
+                    type="text"
+                    required={!editingProductId}
                     value={formData.imageUrl}
                     onChange={handleFormChange}
-                    placeholder="https://example.com/images/hoodie.jpg"
+                    placeholder={
+                      editingProductId
+                        ? 'Leave blank to keep existing image'
+                        : '/assets/products/hoodies/hoodie.jpg or https://...'
+                    }
                     className="w-full px-3.5 py-2.5 rounded-lg border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-neutral-900 min-h-[44px]"
                   />
                 </div>
@@ -563,24 +575,30 @@ export default function ManageProducts() {
               </div>
 
               {/* Image Preview if available */}
-              {formData.imageUrl && (
-                <div className="flex items-center gap-4 p-3 bg-gray-50 rounded-xl border border-gray-200">
-                  <div className="w-16 h-16 rounded-lg overflow-hidden bg-gray-200 flex-shrink-0">
-                    <img
-                      src={formData.imageUrl}
-                      alt="Product preview"
-                      className="w-full h-full object-cover object-center"
-                      onError={(e) => {
-                        e.target.style.display = 'none'
-                      }}
-                    />
+              {(formData.imageUrl.trim() || (editingProductId && existingImageUrl)) && (() => {
+                const previewUrl = formData.imageUrl.trim() || existingImageUrl
+                return (
+                  <div className="flex items-center gap-4 p-3 bg-gray-50 rounded-xl border border-gray-200">
+                    <div className="w-16 h-16 rounded-lg overflow-hidden bg-gray-200 flex-shrink-0">
+                      <img
+                        src={previewUrl}
+                        alt="Product preview"
+                        className="w-full h-full object-cover object-center"
+                        onError={(e) => {
+                          e.target.style.display = 'none'
+                        }}
+                      />
+                    </div>
+                    <div className="text-xs text-gray-600 truncate">
+                      <span className="font-bold text-gray-900 block">
+                        Image Preview
+                        {!formData.imageUrl.trim() && editingProductId ? ' (Current Image)' : ''}
+                      </span>
+                      <span className="truncate block max-w-md">{previewUrl}</span>
+                    </div>
                   </div>
-                  <div className="text-xs text-gray-600 truncate">
-                    <span className="font-bold text-gray-900 block">Image Preview</span>
-                    <span className="truncate block max-w-md">{formData.imageUrl}</span>
-                  </div>
-                </div>
-              )}
+                )
+              })()}
 
               {/* Form Buttons */}
               <div className="flex flex-col sm:flex-row items-center justify-end gap-3 pt-3 border-t border-gray-100">

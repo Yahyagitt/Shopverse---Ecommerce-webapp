@@ -35,3 +35,6 @@ Thumbs.db
 
 # Generated Repomix snapshots
 repomix-output*.xml
+
+# Private development documentation
+implementation-plans/
